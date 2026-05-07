@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1a1d27;
+      border-bottom: 1px solid #2d3148;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 { font-size: 1.25rem; font-weight: 600; color: #a78bfa; }
+    header span { font-size: 0.875rem; color: #64748b; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary { background: #7c3aed; color: #fff; }
+    .btn-secondary { background: #1e2130; color: #94a3b8; border: 1px solid #2d3148; }
+    .btn-danger { background: #7f1d1d; color: #fca5a5; }
+    .btn-success { background: #14532d; color: #86efac; }
+    .btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .section-header h2 { font-size: 1.1rem; font-weight: 600; }
+
+    /* Post list */
+    .post-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .post-card {
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    .post-info { flex: 1; min-width: 0; }
+    .post-title {
+      font-size: 1rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .post-meta {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.35rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .post-excerpt {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-top: 0.5rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-published { background: #14532d; color: #86efac; }
+    .badge-scheduled { background: #1e3a5f; color: #93c5fd; }
+
+    .post-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 700px;
+    }
+    .modal h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 0.8rem; font-weight: 500; color: #94a3b8; }
+
+    input, textarea {
+      background: #0f1117;
+      border: 1px solid #2d3148;
+      border-radius: 6px;
+      padding: 0.6rem 0.75rem;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-family: inherit;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #7c3aed;
+    }
+    textarea { resize: vertical; min-height: 200px; }
+
+    .form-hint { font-size: 0.75rem; color: #475569; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: #475569;
+    }
+    .empty-state p { margin-top: 0.5rem; font-size: 0.9rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #1a1d27;
+      border: 1px solid #2d3148;
+      border-radius: 8px;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.875rem;
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: #14532d; color: #86efac; }
+    .toast.error { border-color: #7f1d1d; color: #fca5a5; }
+
+    .loading { text-align: center; padding: 2rem; color: #475569; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Blog Admin</h1>
+  <span>Let's <s>NOT</s> Talk About This</span>
+</header>
+
+<div class="container">
+  <div class="section-header">
+    <h2>All Posts</h2>
+    <button class="btn btn-primary" onclick="openCreateModal()">+ New Post</button>
+  </div>
+
+  <div id="post-list" class="post-list">
+    <div class="loading">Loading posts…</div>
+  </div>
+</div>
+
+<!-- Create / Edit Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">New Post</h3>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f-title">Title *</label>
+        <input id="f-title" type="text" placeholder="My Blog Post">
+      </div>
+      <div class="form-group">
+        <label for="f-slug">Slug</label>
+        <input id="f-slug" type="text" placeholder="my-blog-post (auto-generated if blank)">
+      </div>
+      <div class="form-group">
+        <label for="f-publish-date">Publish Date *</label>
+        <input id="f-publish-date" type="datetime-local">
+        <span class="form-hint">Set a future date to schedule; past date to publish immediately.</span>
+      </div>
+      <div class="form-group">
+        <label for="f-excerpt">Excerpt</label>
+        <input id="f-excerpt" type="text" placeholder="A short summary shown on the home page">
+      </div>
+      <div class="form-group full">
+        <label for="f-content">Content *</label>
+        <textarea id="f-content" placeholder="Write your post here. Separate paragraphs with blank lines."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePost()">Save Post</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API = '/api/admin/posts';
+  let editingId = null;
+
+  async function loadPosts() {
+    const list = document.getElementById('post-list');
+    try {
+      const res = await fetch(API);
+      const posts = await res.json();
+      if (posts.length === 0) {
+        list.innerHTML = '<div class="empty-state"><strong>No posts yet</strong><p>Click "New Post" to write your first one.</p></div>';
+        return;
+      }
+      const now = new Date().toISOString();
+      list.innerHTML = posts.map(p => {
+        const published = p.publishDate <= now;
+        const dateLabel = new Date(p.publishDate).toLocaleString();
+        return `
+          <div class="post-card">
+            <div class="post-info">
+              <div class="post-title">${esc(p.title)}</div>
+              <div class="post-meta">
+                <span class="badge ${published ? 'badge-published' : 'badge-scheduled'}">${published ? 'Published' : 'Scheduled'}</span>
+                <span>${published ? 'Published' : 'Publishes'} ${dateLabel}</span>
+                <span>/${esc(p.slug)}</span>
+              </div>
+              ${p.excerpt ? `<div class="post-excerpt">${esc(p.excerpt)}</div>` : ''}
+            </div>
+            <div class="post-actions">
+              <button class="btn btn-secondary btn-sm" onclick='openEditModal(${JSON.stringify(p)})'>Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deletePost('${p.id}', '${esc(p.title)}')">Delete</button>
+            </div>
+          </div>`;
+      }).join('');
+    } catch (e) {
+      list.innerHTML = '<div class="empty-state"><strong>Failed to load posts</strong></div>';
+    }
+  }
+
+  function openCreateModal() {
+    editingId = null;
+    document.getElementById('modal-title').textContent = 'New Post';
+    clearForm();
+    // Default publish date to now
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('f-publish-date').value = now.toISOString().slice(0, 16);
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function openEditModal(post) {
+    editingId = post.id;
+    document.getElementById('modal-title').textContent = 'Edit Post';
+    document.getElementById('f-title').value = post.title;
+    document.getElementById('f-slug').value = post.slug;
+    document.getElementById('f-excerpt').value = post.excerpt || '';
+    document.getElementById('f-content').value = post.content;
+    const d = new Date(post.publishDate);
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    document.getElementById('f-publish-date').value = d.toISOString().slice(0, 16);
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    editingId = null;
+  }
+
+  function clearForm() {
+    ['f-title', 'f-slug', 'f-excerpt', 'f-content', 'f-publish-date'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+
+  async function savePost() {
+    const title = document.getElementById('f-title').value.trim();
+    const slug = document.getElementById('f-slug').value.trim();
+    const excerpt = document.getElementById('f-excerpt').value.trim();
+    const content = document.getElementById('f-content').value.trim();
+    const publishDateLocal = document.getElementById('f-publish-date').value;
+
+    if (!title || !content || !publishDateLocal) {
+      showToast('Title, content, and publish date are required.', 'error');
+      return;
+    }
+
+    const publishDate = new Date(publishDateLocal).toISOString();
+    const body = { title, slug: slug || undefined, excerpt, content, publishDate };
+
+    try {
+      const url = editingId ? `${API}/${editingId}` : API;
+      const method = editingId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = await res.json();
+        showToast(err.error || 'Save failed.', 'error');
+        return;
+      }
+      closeModal();
+      showToast(editingId ? 'Post updated.' : 'Post created.', 'success');
+      loadPosts();
+    } catch {
+      showToast('Network error. Is the server running?', 'error');
+    }
+  }
+
+  async function deletePost(id, title) {
+    if (!confirm(`Delete "${title}"?\n\nThis cannot be undone.`)) return;
+    try {
+      const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+      if (!res.ok) { showToast('Delete failed.', 'error'); return; }
+      showToast('Post deleted.', 'success');
+      loadPosts();
+    } catch {
+      showToast('Network error.', 'error');
+    }
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Close modal on overlay click
+  document.getElementById('modal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  loadPosts();
+</script>
+</body>
+</html>

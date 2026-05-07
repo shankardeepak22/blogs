@@ -5,13 +5,13 @@ import {ContentComponent} from './component/content/content.component';
 
 const routes: Routes = [
   {path: '', component: HomeComponent},
-  {path: ':id', component: ContentComponent}
+  {path: ':slug', component: ContentComponent}
 ];
 
 @NgModule({
   imports: [RouterModule.forRoot(
     routes,
-    {enableTracing: true}
+    {enableTracing: false}
   )],
   exports: [RouterModule]
 })

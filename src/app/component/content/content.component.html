@@ -1,16 +1,14 @@
-<mat-card>
-  <app-content-header>
-  </app-content-header>
+<div *ngIf="loading" class="state-message">Loading…</div>
+<div *ngIf="error" class="state-message error">Failed to load post.</div>
+
+<mat-card *ngIf="post" class="content-card">
+  <app-content-header [post]="post"></app-content-header>
   <mat-card-content>
-    <div>
-      <div class="row">
-        <div class="col">
-          <app-content-body>
-          </app-content-body>
-        </div>
+    <div class="row">
+      <div class="col">
+        <app-content-body [content]="post.content"></app-content-body>
       </div>
     </div>
   </mat-card-content>
-  <app-content-footer>
-  </app-content-footer>
+  <app-content-footer></app-content-footer>
 </mat-card>

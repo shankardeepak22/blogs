@@ -1,7 +1,9 @@
 <mat-card-header>
-  <a href="#">
-    <fa-icon [icon]="LEFT" size="3x">
-    </fa-icon>
+  <a routerLink="/" class="back-link">
+    <fa-icon [icon]="LEFT" size="2x"></fa-icon>
   </a>
-  <h2> You are just weak! </h2>
+  <div class="header-text" *ngIf="post">
+    <mat-card-title>{{ post.title }}</mat-card-title>
+    <mat-card-subtitle>{{ post.publishDate | date:'longDate' }}</mat-card-subtitle>
+  </div>
 </mat-card-header>

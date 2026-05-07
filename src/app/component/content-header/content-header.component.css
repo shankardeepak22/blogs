@@ -1,11 +1,12 @@
-h2 {
-  font-family: 'Dawning of a New Day', cursive;
-  font-weight: bold;
-  text-align: center;
-  font-size: 60px;
-  padding-left: 25%;
+.back-link {
+  color: black;
+  display: flex;
+  align-items: center;
+  margin-right: 1rem;
+  text-decoration: none;
 }
 
-fa-icon {
-  color: black;
+.header-text {
+  display: flex;
+  flex-direction: column;
 }

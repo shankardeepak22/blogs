@@ -1,4 +1,6 @@
-p {
+.post-content {
   font-family: 'Kalam', cursive;
   font-size: x-large;
+  white-space: pre-wrap;
+  line-height: 1.8;
 }
